@@ -39,6 +39,7 @@ summary .ic{color:var(--gold)}
 form{padding:20px;display:grid;gap:16px}
 label{display:grid;gap:6px;font-weight:600}
 input,select{font:inherit;padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ok{color:#1e8e5a;font-weight:600;margin:0}
 .err{color:#c0392b;font-size:.9rem;min-height:1.2em;margin:0}
 .note{color:var(--muted);font-size:.9rem;margin:0}
 form .btn{justify-content:center;background:var(--hdgold)}
@@ -74,8 +75,9 @@ footer{padding:28px 0;text-align:center;color:var(--muted);font-size:.85rem}
 <label>ඉගෙනගන්න ඕන දේ<select id="inst"><option>ගායනය</option><option>වයලින්</option></select></label>
 <label>දුරකථන අංකය<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07X XXX XXXX" required></label>
 <p class="err" id="err" role="alert"></p>
-<button class="btn" type="submit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg> WhatsApp මගින් ලියාපදිංචි වන්න</button>
-<p class="note">බොත්තම එබුවාම ඔබේ තොරතුරු සහිත පණිවිඩයක් WhatsApp හි විවෘත වේ. එය යැවූ පසු අපි ඔබට සම්බන්ධ වෙමු.</p>
+<button class="btn" type="submit" id="sb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg> ලියාපදිංචි වන්න</button>
+<p class="note">ඔබේ තොරතුරු අපිට කෙලින්ම ලැබෙනවා. ඉන්පසු අපි ඔබට දුරකථනයෙන් සම්බන්ධ වෙමු.</p>
+<p class="ok" id="ok" role="status"></p>
 </form>
 <p class="tel">දුරකථන: <a href="tel:+94703308649">070 330 8649</a></p>
 </div></section>
@@ -84,12 +86,14 @@ footer{padding:28px 0;text-align:center;color:var(--muted);font-size:.85rem}
 <script>
 document.getElementById("f").addEventListener("submit",function(e){
 e.preventDefault();
-var n=document.getElementById("name").value.trim(),a=document.getElementById("age").value.trim(),err=document.getElementById("err");
-var p=document.getElementById("phone").value.trim();
+var f=this,n=document.getElementById("name").value.trim(),a=document.getElementById("age").value.trim(),p=document.getElementById("phone").value.trim(),err=document.getElementById("err"),ok=document.getElementById("ok"),b=document.getElementById("sb");
+ok.textContent="";
 if(!n){err.textContent="කරුණාකර ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.";return;}
 if(p.replace(/\D/g,"").length<9){err.textContent="කරුණාකර නිවැරදි දුරකථන අංකයක් ඇතුළත් කරන්න.";return;}
-err.textContent="";
-var m="Tantri Music Hub පන්තියට ලියාපදිංචි වීමට කැමතියි.\nනම: "+n+(a?"\nවයස: "+a:"")+"\nශ්‍රේණිය: "+document.getElementById("grade").value+"\nඉගෙනගන්න ඕන දේ: "+document.getElementById("inst").value+"\nදුරකථන: "+p;
-window.open("https://wa.me/94703308649?text="+encodeURIComponent(m),"_blank");
+err.textContent="";b.disabled=true;b.style.opacity=".6";
+fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:"6bf7b9d6-98b0-472f-a56f-24d5763a297f",subject:"Tantri Music Hub - අලුත් ලියාපදිංචියක්: "+n,from_name:"Tantri Music Hub website",name:n,age:a,grade:document.getElementById("grade").value,learning:document.getElementById("inst").value,phone:p})})
+.then(function(r){return r.json()})
+.then(function(d){if(d.success){ok.textContent="ස්තූතියි! ඔබේ ලියාපදිංචිය ලැබුණා. අපි ඔබට ඉක්මනින් සම්බන්ධ වෙමු.";f.reset();}else{err.textContent="යවන්න බැරි වුණා. නැවත උත්සාහ කරන්න.";}b.disabled=false;b.style.opacity="";})
+.catch(function(){err.textContent="ජාල දෝෂයක්. ඔබේ අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.";b.disabled=false;b.style.opacity="";});
 });
 </script></body></html>
